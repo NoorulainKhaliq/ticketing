@@ -10,9 +10,16 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_204048) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_201346) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "artists", force: :cascade do |t|
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_artists_on_lower_name", unique: true
+  end
 
   create_table "events", force: :cascade do |t|
     t.string "name", null: false
@@ -23,6 +30,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_204048) do
     t.datetime "updated_at", null: false
     t.index ["venue_id", "starts_at"], name: "index_events_on_venue_id_and_starts_at", unique: true
     t.index ["venue_id"], name: "index_events_on_venue_id"
+  end
+
+  create_table "performances", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.bigint "artist_id", null: false
+    t.string "role", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["artist_id"], name: "index_performances_on_artist_id"
+    t.index ["event_id", "artist_id"], name: "index_performances_on_event_id_and_artist_id", unique: true
+    t.index ["event_id"], name: "index_performances_on_event_id"
   end
 
   create_table "venues", force: :cascade do |t|
@@ -37,4 +55,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_204048) do
   end
 
   add_foreign_key "events", "venues"
+  add_foreign_key "performances", "artists"
+  add_foreign_key "performances", "events"
 end

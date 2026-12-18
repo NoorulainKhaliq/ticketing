@@ -1,5 +1,7 @@
 class Event < ApplicationRecord
   belongs_to :venue
+  has_many :performances, dependent: :destroy
+  has_many :artists, through: :performances
 
   validate :venue_must_be_free
   validates :name, :starts_at, :ends_at, presence: true
