@@ -96,6 +96,18 @@ shows_by_venue = {
   ]
 }
 
+# Show name => { artist name => role }. Every event with that name gets this lineup.
+lineups = {
+  "Neon Harbor: Low Tide Tour" => { "Neon Harbor" => "headliner", "Saltwater Static" => "opener" },
+  "Velvet Comet Live" => { "Velvet Comet" => "headliner", "June Arcade" => "opener", "Saltwater Static" => "opener" },
+  "Glass Elevator Tour" => { "Glass Elevator" => "headliner", "Morning Ferry" => "opener" },
+  "Giants of Brass" => { "Giants of Brass" => "headliner", "Low Orbit Horns" => "opener", "Cass Delgado" => "opener" },
+  "Skyline Rock Fest" => { "Glass Elevator" => "headliner", "Velvet Comet" => "headliner", "June Arcade" => "opener" },
+  "Winter Jazz Matinee" => { "Ruth Okafor Quartet" => "headliner" },
+  "Winter Jazz Evening" => { "Ruth Okafor Quartet" => "headliner", "Cass Delgado" => "opener" },
+  "Paper Lantern Club" => { "Paper Lantern Club" => "headliner", "Morning Ferry" => "opener" }
+}
+
 ActiveRecord::Base.transaction do
   venues.each do |attributes|
     Venue.find_or_create_by!(name: attributes[:name]) { |venue| venue.assign_attributes(attributes) }
@@ -108,6 +120,15 @@ ActiveRecord::Base.transaction do
       venue.events.find_or_create_by!(name: name) do |event|
         event.starts_at = "#{Date.current + days_from_today} #{start_time}".in_time_zone(venue.time_zone)
         event.ends_at = event.starts_at + hours.hours
+      end
+    end
+  end
+
+  lineups.each do |event_name, lineup|
+    Event.where(name: event_name).find_each do |event|
+      lineup.each do |artist_name, role|
+        artist = Artist.find_or_create_by!(name: artist_name)
+        Performance.find_or_create_by!(artist: artist, event: event) { |performance| performance.role = role }
       end
     end
   end
