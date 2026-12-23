@@ -67,4 +67,7 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+
+  # Stubs HTTP requests in specs and blocks real ones [https://github.com/bblimke/webmock]
+  gem "webmock"
 end

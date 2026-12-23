@@ -11,3 +11,11 @@ inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 Layout/MultilineMethodCallIndentation:
   Enabled: true
   EnforcedStyle: indented
+
+# Lines in the same block share one indentation level
+Layout/IndentationConsistency:
+  Enabled: true
+
+# rescue and ensure line up with their def or begin
+Layout/RescueEnsureAlignment:
+  Enabled: true
