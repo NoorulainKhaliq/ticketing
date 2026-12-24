@@ -36,47 +36,47 @@ class ConcertAgent
 
   private
 
-  def build_request(messages)
-    request = Net::HTTP::Post.new(API_URL, headers)
-    request.body = { model: @model, max_tokens: MAX_TOKENS, system: system_prompt, messages: messages }.to_json
-    request
-  end
-
-  def send_request(request)
-    Net::HTTP.start(API_URL.host, API_URL.port, **HTTP_OPTIONS) { |http| http.request(request) }
-  end
-
-  def extract_text(response)
-    unless response.is_a?(Net::HTTPSuccess)
-      fail_with("CONCERT_AGENT_UNAVAILABLE", "Claude API error #{response.code}: #{response.body}")
+    def build_request(messages)
+      request = Net::HTTP::Post.new(API_URL, headers)
+      request.body = { model: @model, max_tokens: MAX_TOKENS, system: system_prompt, messages: messages }.to_json
+      request
     end
 
-    body = JSON.parse(response.body)
-    text = body["content"]&.find { |block| block["type"] == "text" }&.dig("text")
-    unless body["stop_reason"] == "end_turn" && text
-      fail_with("CONCERT_AGENT_UNAVAILABLE", "Claude reply unusable: stop_reason=#{body["stop_reason"]}")
+    def send_request(request)
+      Net::HTTP.start(API_URL.host, API_URL.port, **HTTP_OPTIONS) { |http| http.request(request) }
     end
 
-    text
-  end
+    def extract_text(response)
+      unless response.is_a?(Net::HTTPSuccess)
+        fail_with("CONCERT_AGENT_UNAVAILABLE", "Claude API error #{response.code}: #{response.body}")
+      end
 
-  def fail_with(code, log_message)
-    Rails.logger.error(log_message)
-    raise Error.new(code, UNAVAILABLE_MESSAGE)
-  end
+      body = JSON.parse(response.body)
+      text = body["content"]&.find { |block| block["type"] == "text" }&.dig("text")
+      unless body["stop_reason"] == "end_turn" && text
+        fail_with("CONCERT_AGENT_UNAVAILABLE", "Claude reply unusable: stop_reason=#{body["stop_reason"]}")
+      end
 
-  def headers
-    { "x-api-key" => api_key, "anthropic-version" => API_VERSION, "Content-Type" => "application/json" }
-  end
+      text
+    end
 
-  def api_key
-    key = ENV["ANTHROPIC_API_KEY"]
-    raise Error.new("CONCERT_AGENT_UNCONFIGURED", "Concert Agent is not configured") if key.blank?
-    key
-  end
+    def fail_with(code, log_message)
+      Rails.logger.error(log_message)
+      raise Error.new(code, UNAVAILABLE_MESSAGE)
+    end
 
-  def system_prompt
-    <<~PROMPT
+    def headers
+      { "x-api-key" => api_key, "anthropic-version" => API_VERSION, "Content-Type" => "application/json" }
+    end
+
+    def api_key
+      key = ENV["ANTHROPIC_API_KEY"]
+      raise Error.new("CONCERT_AGENT_UNCONFIGURED", "Concert Agent is not configured") if key.blank?
+      key
+    end
+
+    def system_prompt
+      <<~PROMPT
       You are the assistant for a concert ticketing app.
       You help users with questions about concerts and events listed in this app: what's playing, where and when.
 
@@ -87,5 +87,5 @@ class ConcertAgent
       - If someone asks about specific shows, say you can't look up listings yet, and invite them to ask again soon.
       - You can still help with general questions, like clarifying what they're looking for (city, date, artist or genre).
     PROMPT
-  end
+    end
 end
