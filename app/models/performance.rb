@@ -15,8 +15,8 @@ class Performance < ApplicationRecord
 
   private
 
-  def artist_must_be_free
-    return unless artist && event
-    errors.add(:base, "Artist is already playing an event at this time elsewhere") if artist_double_booked?
-  end
+    def artist_must_be_free
+      return unless artist && event
+      errors.add(:base, "Artist is already playing an event at this time elsewhere") if artist_double_booked?
+    end
 end

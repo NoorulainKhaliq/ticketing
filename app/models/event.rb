@@ -16,7 +16,7 @@ class Event < ApplicationRecord
 
   private
 
-  def venue_must_be_free
-    errors.add(:base, "Venue is already booked at that time.") if has_overlapping_event?
-  end
+    def venue_must_be_free
+      errors.add(:base, "Venue is already booked at that time.") if has_overlapping_event?
+    end
 end

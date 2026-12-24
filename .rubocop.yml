@@ -19,3 +19,6 @@ Layout/IndentationConsistency:
 # rescue and ensure line up with their def or begin
 Layout/RescueEnsureAlignment:
   Enabled: true
+
+Layout/IndentationWidth:
+  Enabled: true
